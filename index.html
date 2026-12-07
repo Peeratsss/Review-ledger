@@ -3,111 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ee">
+  <meta name="theme-color" content="#e6ddd6">
   <title>Review Ledger</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #f5f3ee;
-      --surface: #fffefa;
-      --ink: #24251f;
-      --muted: #77786f;
-      --line: #e5e2d9;
-      --accent: #526b58;
-      --accent-soft: #e8eee7;
-      --gold: #b58a45;
-      --shadow: 0 8px 28px rgba(37, 39, 31, .055);
+      --sage: #8A9A5E;
+      --black: #010101;
+      --paper: #e6ddd6;
+      --stone: #918983;
+      --brown: #5b3629;
+      --violet: #682bd7;
+      --lilac: #a37cf0;
+      --pink: #bd2e95;
+      --bg: var(--paper);
+      --surface: #f8f4f0;
+      --ink: var(--black);
+      --muted: #6e6660;
+      --line: #d3c8bf;
+      --accent: var(--brown);
+      --accent-soft: #eee3dc;
+      --shadow: 0 8px 28px rgba(35, 20, 14, .08);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .wrap { width: min(1040px, calc(100% - 36px)); margin: 0 auto; }
-    header { padding: 54px 0 28px; }
-    .eyebrow {
-      color: var(--accent); font-size: 11px; font-weight: 800;
-      letter-spacing: .16em; text-transform: uppercase;
-    }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .wrap { width: min(1080px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 48px 0 25px; }
+    .eyebrow { color: var(--violet); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
     h1 { margin: 8px 0 5px; font: 500 clamp(34px, 6vw, 52px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
-    .intro { margin: 0; color: var(--muted); max-width: 620px; }
-    .toolbar {
-      display: flex; align-items: center; gap: 12px; margin: 22px 0 18px;
+    .intro { margin: 0; color: var(--muted); max-width: 650px; }
+    .toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, 190px) minmax(140px, 170px) auto auto; align-items: center; gap: 9px; margin: 22px 0 14px; }
+    .search-wrap { position: relative; min-width: 0; }
+    .search-wrap span { position: absolute; left: 14px; top: 9px; color: var(--stone); font-size: 19px; }
+    input[type="search"], select {
+      width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line);
+      border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; outline: none;
     }
-    .search-wrap { position: relative; flex: 1; }
-    .search-wrap span { position: absolute; left: 15px; top: 11px; color: var(--muted); }
-    input[type="search"] {
-      width: 100%; height: 44px; padding: 0 15px 0 42px;
-      border: 1px solid var(--line); border-radius: 9px;
-      background: var(--surface); color: var(--ink); font: inherit; outline: none;
-    }
-    input[type="search"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(82,107,88,.12); }
-    button {
-      height: 44px; padding: 0 16px; border: 1px solid var(--line);
-      border-radius: 9px; background: var(--surface); color: var(--ink);
-      font: 650 13px inherit; cursor: pointer;
-    }
-    button:hover { border-color: var(--accent); }
+    input[type="search"] { padding-left: 40px; }
+    input:focus, select:focus { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(104,43,215,.12); }
+    button { min-height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font: 650 12px/1.2 inherit; cursor: pointer; white-space: nowrap; }
+    button:hover { border-color: var(--violet); }
     button:disabled { opacity: .6; cursor: wait; }
-    .status-row {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin: 0 2px 14px; color: var(--muted); font-size: 12px;
-    }
+    button.active { color: white; background: var(--violet); border-color: var(--violet); }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 2px 14px; color: var(--muted); font-size: 12px; }
     .status { display: inline-flex; align-items: center; gap: 7px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #9a9a90; }
-    .dot.live { background: #5d8a64; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); }
+    .dot.live { background: var(--sage); }
     .dot.error { background: #b75d4e; }
-    #entries { display: grid; gap: 13px; padding-bottom: 56px; }
-    .entry {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
-    }
-    .entry-head { display: flex; align-items: flex-start; gap: 18px; padding: 20px 21px 15px; }
+    #entries { display: grid; gap: 13px; padding-bottom: 54px; }
+    .entry { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+    .entry-head { display: flex; align-items: flex-start; gap: 18px; padding: 19px 21px 14px; }
     .entry-main { min-width: 0; flex: 1; }
-    .topic { margin: 0 0 11px; font: 500 21px/1.3 Georgia, "Times New Roman", serif; }
+    .topic { margin: 0 0 9px; font: 500 21px/1.3 Georgia, "Times New Roman", serif; }
+    .category-tag { display: inline-flex; align-items: center; border-radius: 99px; padding: 3px 9px; background: var(--accent-soft); color: var(--brown); font-size: 10px; font-weight: 750; letter-spacing: .045em; }
     .readiness { width: 118px; flex: 0 0 118px; text-align: right; }
-    .percent { display: block; color: var(--accent); font-size: 20px; font-weight: 750; letter-spacing: -.04em; }
+    .percent { display: block; color: var(--violet); font-size: 20px; font-weight: 750; letter-spacing: -.04em; }
     .readiness small { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .09em; }
-    .track { height: 5px; margin-top: 7px; background: #eceae3; border-radius: 9px; overflow: hidden; }
-    .fill { height: 100%; background: var(--accent); border-radius: inherit; }
+    .track { height: 5px; margin-top: 7px; background: #e4dcd5; border-radius: 9px; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--violet)); border-radius: inherit; }
     .entry-body { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
     details { min-width: 0; }
     details + details { border-left: 1px solid var(--line); }
-    summary {
-      list-style: none; cursor: pointer; padding: 13px 20px;
-      color: var(--accent); font-size: 11px; font-weight: 800;
-      letter-spacing: .09em; text-transform: uppercase;
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    summary { list-style: none; cursor: pointer; padding: 12px 20px; color: var(--brown); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-size: 17px; font-weight: 400; line-height: 1; }
+    summary::after { content: "+"; color: var(--violet); font-size: 17px; font-weight: 400; line-height: 1; }
     details[open] summary::after { content: "−"; }
-    .detail-text { padding: 0 20px 18px; color: #4c4d45; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .empty, .error {
-      padding: 32px 22px; text-align: center; border: 1px dashed var(--line);
-      border-radius: 12px; color: var(--muted); background: rgba(255,254,250,.65);
-    }
-    footer { padding: 0 0 32px; color: var(--muted); font-size: 11px; text-align: center; }
+    .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .helper-on .lookup-word { border-radius: 3px; cursor: pointer; transition: background .12s ease; }
+    .helper-on .lookup-word:hover { background: rgba(163,124,240,.25); box-shadow: 0 1px 0 var(--lilac); }
+    .lookup-word:focus { outline: 2px solid var(--lilac); outline-offset: 2px; }
+    .empty, .error { padding: 32px 22px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); background: rgba(248,244,240,.7); }
+    footer { padding: 0 0 30px; color: var(--muted); font-size: 11px; text-align: center; }
+    .lookup-panel { position: fixed; z-index: 20; right: 22px; bottom: 22px; width: min(390px, calc(100vw - 28px)); max-height: min(65vh, 540px); overflow: auto; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 16px 50px rgba(20,10,5,.2); }
+    .lookup-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .lookup-word-title { margin: 0; color: var(--violet); font: 500 23px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+    .lookup-close { min-height: 30px; width: 32px; padding: 0; font-size: 19px; }
+    .lookup-meta { margin: 7px 0 12px; color: var(--muted); font-size: 12px; }
+    .lookup-definition { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+    .lookup-definition strong { display: block; margin-bottom: 3px; color: var(--brown); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .lookup-loading { color: var(--muted); font-size: 13px; }
+    @media (max-width: 850px) { .toolbar { grid-template-columns: 1fr 1fr; } .search-wrap { grid-column: 1 / -1; } }
     @media (max-width: 640px) {
-      header { padding-top: 36px; }
-      .toolbar { align-items: stretch; }
-      .entry-head { padding: 17px 16px 13px; gap: 10px; }
+      header { padding-top: 34px; }
+      .wrap { width: min(100% - 24px, 1080px); }
+      .entry-head { padding: 16px 15px 12px; gap: 10px; }
       .topic { font-size: 18px; }
       .readiness { width: 82px; flex-basis: 82px; }
       .percent { font-size: 18px; }
       .entry-body { grid-template-columns: 1fr; }
       details + details { border-left: 0; border-top: 1px solid var(--line); }
-      summary { padding: 12px 16px; }
-      .detail-text { padding: 0 16px 16px; }
-    }
-    @media (max-width: 420px) {
-      .wrap { width: min(100% - 24px, 1040px); }
-      .toolbar { gap: 7px; }
-      button { padding: 0 11px; }
+      summary { padding: 11px 15px; }
+      .detail-text { padding: 0 15px 15px; }
       .status-row { align-items: flex-start; flex-direction: column; }
+      .lookup-panel { right: 12px; bottom: 12px; }
     }
+    @media (max-width: 420px) { .toolbar { gap: 7px; } .toolbar button { padding: 0 9px; font-size: 11px; } }
   </style>
 </head>
 <body>
@@ -117,13 +107,22 @@
       <h1>Review Ledger</h1>
       <p class="intro">A running record of topics reviewed, definitions, personal explanations, and readiness.</p>
     </header>
-
     <section aria-label="Ledger entries">
       <div class="toolbar">
         <label class="search-wrap">
           <span aria-hidden="true">⌕</span>
           <input id="search" type="search" placeholder="Search topics or notes…" autocomplete="off" aria-label="Search ledger">
         </label>
+        <select id="category" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+        <select id="sort" aria-label="Sort entries">
+          <option value="original">Sheet order</option>
+          <option value="az">Alphabetical A–Z</option>
+          <option value="za">Alphabetical Z–A</option>
+          <option value="category">Category</option>
+        </select>
+        <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms for quick lookup">Reading helper</button>
         <button id="refresh" type="button">↻ Refresh</button>
       </div>
       <div class="status-row">
@@ -132,8 +131,9 @@
       </div>
       <div id="entries" aria-live="polite"><div class="empty">Loading your ledger…</div></div>
     </section>
-    <footer>Live read-only view of the Google Sheets “Ledger” tab · Refreshes automatically every 5 minutes</footer>
+    <footer>Live read-only view of the Google Sheets “Ledger” tab · Refreshes automatically every 5 minutes · Click a term to look it up</footer>
   </main>
+  <aside id="lookup" class="lookup-panel" role="dialog" aria-modal="false" aria-label="Dictionary lookup" hidden></aside>
 
   <script>
     (() => {
@@ -147,13 +147,19 @@
       };
       const entriesEl = document.getElementById("entries");
       const searchEl = document.getElementById("search");
+      const categoryEl = document.getElementById("category");
+      const sortEl = document.getElementById("sort");
+      const helperEl = document.getElementById("helper");
       const refreshEl = document.getElementById("refresh");
       const countEl = document.getElementById("count");
       const statusEl = document.getElementById("status");
       const dotEl = document.getElementById("dot");
+      const lookupEl = document.getElementById("lookup");
       let records = [];
       let loading = false;
       let requestTimer;
+      let helperEnabled = false;
+      let lookupSequence = 0;
 
       function setStatus(message, state) {
         statusEl.textContent = message;
@@ -170,20 +176,66 @@
         if (!match) return null;
         return Math.max(0, Math.min(100, Number(match[0])));
       }
+      function categoryFor(row) {
+        const topic = String(row[FIELDS.topic] || "").toLowerCase();
+        if (/vaccine|immuniz|vaccination/.test(topic)) return "Vaccines & Immunology";
+        if (/cannul|insertion|catheter|return demonstration|procedure|wound care/.test(topic)) return "Nursing Procedures";
+        if (/drug|medication|pharmacolog|antibiotic|analgesic|insulin|diuretic|antihypertensive/.test(topic)) return "Drugs & Pharmacology";
+        if (/anatomy|physiology|organ system|nerve|artery|vein|muscle|bone|cell|hormone/.test(topic)) return "Anatomy & Physiology";
+        if (/disease|ulcer|tumor|tumour|gerd|varices|colitis|infection|syndrome|disorder|cancer|hepatitis|pneumonia|diabetes|hypertension/.test(topic)) return "Diseases";
+        return "Other";
+      }
+      function populateCategories() {
+        const categories = [...new Set(records.map(categoryFor))].sort((a,b) => a.localeCompare(b));
+        const current = categoryEl.value;
+        categoryEl.replaceChildren(new Option("All categories", "all"));
+        categories.forEach(name => categoryEl.add(new Option(name, name)));
+        categoryEl.value = categories.includes(current) ? current : "all";
+      }
+      function makeLookupText(text) {
+        const fragment = document.createDocumentFragment();
+        // Split only at whitespace, commas, and periods so punctuation inside a term stays attached.
+        String(text || "").split(/([ ,\.\n\t]+)/).forEach(part => {
+          if (!part) return;
+          if (/^[ ,\.\n\t]+$/.test(part)) {
+            fragment.append(document.createTextNode(part));
+          } else {
+            const word = make("span", "lookup-word", part);
+            word.tabIndex = 0;
+            word.setAttribute("role", "button");
+            word.setAttribute("aria-label", "Look up " + part);
+            word.addEventListener("click", () => lookupTerm(part));
+            word.addEventListener("keydown", event => {
+              if (event.key === "Enter" || event.key === " ") { event.preventDefault(); lookupTerm(part); }
+            });
+            fragment.append(word);
+          }
+        });
+        return fragment;
+      }
       function render() {
         const query = searchEl.value.trim().toLowerCase();
-        const filtered = records.filter(row => Object.values(row).some(value => String(value || "").toLowerCase().includes(query)));
-        countEl.textContent = query ? filtered.length + " of " + records.length + " entries" : records.length + (records.length === 1 ? " entry" : " entries");
+        const selectedCategory = categoryEl.value;
+        let filtered = records.filter(row => {
+          const matchesQuery = Object.values(row).some(value => String(value || "").toLowerCase().includes(query));
+          const matchesCategory = selectedCategory === "all" || categoryFor(row) === selectedCategory;
+          return matchesQuery && matchesCategory;
+        });
+        if (sortEl.value === "az") filtered.sort((a,b) => String(a[FIELDS.topic] || "").localeCompare(String(b[FIELDS.topic] || "")));
+        if (sortEl.value === "za") filtered.sort((a,b) => String(b[FIELDS.topic] || "").localeCompare(String(a[FIELDS.topic] || "")));
+        if (sortEl.value === "category") filtered.sort((a,b) => categoryFor(a).localeCompare(categoryFor(b)) || String(a[FIELDS.topic] || "").localeCompare(String(b[FIELDS.topic] || "")));
+        countEl.textContent = filtered.length + (query || selectedCategory !== "all" ? " of " + records.length : "") + (filtered.length === 1 ? " entry" : " entries");
         entriesEl.replaceChildren();
         if (!filtered.length) {
-          entriesEl.append(make("div", "empty", records.length ? "No entries match your search." : "Your Ledger tab is currently empty."));
+          entriesEl.append(make("div", "empty", records.length ? "No entries match these filters." : "Your Ledger tab is currently empty."));
           return;
         }
-        filtered.forEach((row, index) => {
+        filtered.forEach(row => {
           const article = make("article", "entry");
           const head = make("div", "entry-head");
           const main = make("div", "entry-main");
           main.append(make("h2", "topic", row[FIELDS.topic] || "Untitled topic"));
+          main.append(make("span", "category-tag", categoryFor(row)));
           const readiness = make("div", "readiness");
           const value = readinessValue(row[FIELDS.readiness]);
           readiness.append(make("span", "percent", value === null ? (row[FIELDS.readiness] || "—") : value + "%"));
@@ -198,16 +250,67 @@
           const body = make("div", "entry-body");
           const definition = document.createElement("details");
           const defSummary = make("summary", "", "Complete definition");
-          const defText = make("div", "detail-text", row[FIELDS.definition] || "No definition recorded.");
+          const defText = make("div", "detail-text");
+          defText.append(makeLookupText(row[FIELDS.definition] || "No definition recorded."));
           definition.append(defSummary, defText);
           const explanation = document.createElement("details");
           const expSummary = make("summary", "", "My explanation & analogies");
-          const expText = make("div", "detail-text", row[FIELDS.explanation] || "No personal explanation recorded.");
+          const expText = make("div", "detail-text");
+          expText.append(makeLookupText(row[FIELDS.explanation] || "No personal explanation recorded."));
           explanation.append(expSummary, expText);
           body.append(definition, explanation);
           article.append(head, body);
           entriesEl.append(article);
         });
+        document.body.classList.toggle("helper-on", helperEnabled);
+      }
+      function cleanTerm(raw) {
+        return String(raw).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
+      }
+      function closeLookup() { lookupEl.hidden = true; lookupEl.replaceChildren(); }
+      async function lookupTerm(raw) {
+        const term = cleanTerm(raw);
+        if (!term || term.length > 70) return;
+        const seq = ++lookupSequence;
+        lookupEl.hidden = false;
+        lookupEl.replaceChildren();
+        const top = make("div", "lookup-top");
+        top.append(make("h2", "lookup-word-title", term));
+        const close = make("button", "lookup-close", "×");
+        close.type = "button"; close.setAttribute("aria-label", "Close lookup"); close.addEventListener("click", closeLookup);
+        top.append(close);
+        lookupEl.append(top, make("p", "lookup-loading", "Looking up a dictionary definition…"));
+        try {
+          const response = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term));
+          if (!response.ok) throw new Error("No dictionary entry found.");
+          const data = await response.json();
+          if (seq !== lookupSequence || lookupEl.hidden) return;
+          lookupEl.replaceChildren(top);
+          const entry = data[0] || {};
+          const phonetic = entry.phonetic || (entry.phonetics || []).find(p => p.text)?.text || "";
+          const meta = [phonetic, ...(entry.meanings || []).map(m => m.partOfSpeech).filter(Boolean)].filter(Boolean);
+          lookupEl.append(make("p", "lookup-meta", [...new Set(meta)].join(" · ") || "Dictionary entry"));
+          let count = 0;
+          (entry.meanings || []).forEach(meaning => (meaning.definitions || []).slice(0,2).forEach(def => {
+            if (count >= 6) return;
+            const block = make("div", "lookup-definition");
+            block.append(make("strong", "", meaning.partOfSpeech || "Definition"));
+            block.append(document.createTextNode(def.definition || ""));
+            if (def.example) block.append(make("p", "lookup-meta", "Example: " + def.example));
+            lookupEl.append(block); count++;
+          }));
+          if (!count) lookupEl.append(make("p", "lookup-meta", "No definition was supplied for this entry."));
+          const source = make("p", "lookup-meta", "Dictionary lookup · not AI-generated");
+          lookupEl.append(source);
+        } catch (error) {
+          if (seq !== lookupSequence || lookupEl.hidden) return;
+          lookupEl.replaceChildren(top);
+          lookupEl.append(make("p", "lookup-meta", "No English dictionary result was found for “" + term + "”. Try the base form of the word or check its spelling."));
+          const link = make("a", "lookup-meta", "Search Wikipedia");
+          link.href = "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(term);
+          link.target = "_blank"; link.rel = "noopener noreferrer";
+          lookupEl.append(link);
+        }
       }
       function loadLedger() {
         if (loading) return;
@@ -217,18 +320,15 @@
         setStatus("Updating from Google Sheets", "");
         clearTimeout(requestTimer);
         requestTimer = setTimeout(() => finishError("The request timed out. Try refreshing."), 20000);
-
         const callbackName = "__ledgerCallback";
         window[callbackName] = data => {
           clearTimeout(requestTimer);
           delete window[callbackName];
           const script = document.getElementById("ledger-api-script");
           if (script) script.remove();
-          if (!Array.isArray(data)) {
-            finishError(data && data.error ? data.error : "The API returned an unexpected response.");
-            return;
-          }
+          if (!Array.isArray(data)) { finishError(data && data.error ? data.error : "The API returned an unexpected response."); return; }
           records = data.filter(row => row && typeof row === "object");
+          populateCategories();
           render();
           finishSuccess();
         };
@@ -237,24 +337,18 @@
         const script = document.createElement("script");
         script.id = "ledger-api-script";
         script.onerror = () => {
-          clearTimeout(requestTimer);
-          delete window[callbackName];
-          script.remove();
+          clearTimeout(requestTimer); delete window[callbackName]; script.remove();
           finishError("Could not reach the public Ledger API.");
         };
         script.src = API_URL + "?callback=" + callbackName + "&_=" + Date.now();
         document.head.append(script);
       }
       function finishSuccess() {
-        loading = false;
-        refreshEl.disabled = false;
-        refreshEl.textContent = "↻ Refresh";
+        loading = false; refreshEl.disabled = false; refreshEl.textContent = "↻ Refresh";
         setStatus("Connected · live data", "live");
       }
       function finishError(message) {
-        loading = false;
-        refreshEl.disabled = false;
-        refreshEl.textContent = "↻ Refresh";
+        loading = false; refreshEl.disabled = false; refreshEl.textContent = "↻ Refresh";
         setStatus("Connection issue", "error");
         if (!records.length) {
           entriesEl.replaceChildren(make("div", "error", message + " Check that the Apps Script deployment is set to Anyone and supports the callback parameter."));
@@ -262,10 +356,17 @@
         }
       }
       searchEl.addEventListener("input", render);
-      refreshEl.addEventListener("click", loadLedger);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) loadLedger();
+      categoryEl.addEventListener("change", render);
+      sortEl.addEventListener("change", render);
+      helperEl.addEventListener("click", () => {
+        helperEnabled = !helperEnabled;
+        helperEl.classList.toggle("active", helperEnabled);
+        helperEl.setAttribute("aria-pressed", String(helperEnabled));
+        document.body.classList.toggle("helper-on", helperEnabled);
       });
+      refreshEl.addEventListener("click", loadLedger);
+      document.addEventListener("keydown", event => { if (event.key === "Escape") closeLookup(); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLedger(); });
       loadLedger();
       setInterval(loadLedger, 5 * 60 * 1000);
     })();
