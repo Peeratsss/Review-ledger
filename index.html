@@ -91,10 +91,11 @@
     summary::after { content: "+"; color: var(--lilac); font-size: 17px; font-weight: 400; line-height: 1; }
     details[open] summary::after { content: "−"; }
     .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .helper-on .lookup-word { border-radius: 3px; }
-    .lookup-on .lookup-word { cursor: pointer; transition: background .12s ease; }
-    .lookup-on .lookup-word:hover { background: rgba(163,124,240,.25); box-shadow: 0 1px 0 var(--lilac); }
-    .lookup-word:focus { outline: 2px solid var(--lilac); outline-offset: 2px; }
+    .term-word { border-radius: 3px; }
+    .helper-on .term-word { background: rgba(185,171,199,.22); box-shadow: 0 1px 0 rgba(185,171,199,.65); }
+    .lookup-on .term-word { cursor: pointer; transition: background .12s ease; }
+    .lookup-on .term-word:hover { background: rgba(185,171,199,.38); }
+    .term-word:focus { outline: 2px solid var(--lilac); outline-offset: 2px; }
     .empty, .error { padding: 32px 22px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); background: rgba(248,244,240,.7); }
     footer { padding: 0 0 30px; color: var(--muted); font-size: 11px; text-align: center; }
     .lookup-panel { position: fixed; z-index: 20; right: 22px; bottom: 22px; width: min(390px, calc(100vw - 28px)); max-height: min(65vh, 540px); overflow: auto; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 16px 50px rgba(20,10,5,.2); }
@@ -235,22 +236,23 @@
         categoryEl.value = categories.includes(current) ? current : "all";
       }
       function makeLookupText(text) {
-        if (!lookupEnabled) return document.createTextNode(String(text || ""));
         const fragment = document.createDocumentFragment();
-        // Split only at whitespace, commas, and periods so punctuation inside a term stays attached.
+        // Keep word highlighting independent from dictionary lookup.
         String(text || "").split(/([ ,\.\n\t]+)/).forEach(part => {
           if (!part) return;
           if (/^[ ,\.\n\t]+$/.test(part)) {
             fragment.append(document.createTextNode(part));
           } else {
-            const word = make("span", "lookup-word", part);
-            word.tabIndex = 0;
-            word.setAttribute("role", "button");
-            word.setAttribute("aria-label", "Look up " + part);
-            word.addEventListener("click", () => { if (lookupEnabled) lookupTerm(part); });
-            word.addEventListener("keydown", event => {
-              if (lookupEnabled && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); lookupTerm(part); }
-            });
+            const word = make("span", "term-word", part);
+            if (lookupEnabled) {
+              word.tabIndex = 0;
+              word.setAttribute("role", "button");
+              word.setAttribute("aria-label", "Look up " + part);
+              word.addEventListener("click", () => { if (lookupEnabled) lookupTerm(part); });
+              word.addEventListener("keydown", event => {
+                if (lookupEnabled && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); lookupTerm(part); }
+              });
+            }
             fragment.append(word);
           }
         });
@@ -413,6 +415,7 @@
         helperEl.classList.toggle("active", helperEnabled);
         helperEl.setAttribute("aria-pressed", String(helperEnabled));
         document.body.classList.toggle("helper-on", helperEnabled);
+        render();
       });
       lookupToggleEl.addEventListener("click", () => {
         lookupEnabled = !lookupEnabled;
