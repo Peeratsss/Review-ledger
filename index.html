@@ -54,9 +54,9 @@
     .intro { margin: 0; color: var(--muted); max-width: 650px; }
 
     .stress-button { position: fixed; top: 14px; right: 22px; z-index: 30; margin: 0; min-height: 40px; padding: 0 17px; border-color: var(--lilac); background: var(--accent-soft); color: var(--ink); font-weight: 750; letter-spacing: .02em; box-shadow: var(--shadow); }
-    .stress-stage { margin-top: 14px; width: min(100%, 420px); }
+    .stress-stage { position: fixed; top: 64px; right: 22px; z-index: 29; width: min( min(420px, calc(100vw - 32px)), 420px); pointer-events: none; }
     .stress-stage[hidden] { display: none; }
-    .stress-stage img { display: block; width: 100%; max-height: 360px; object-fit: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+    .stress-stage img { display: block; width: 100%; max-height: min(360px, calc(100vh - 90px)); object-fit: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
     .toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, 190px) minmax(140px, 170px) auto auto; align-items: center; gap: 9px; margin: 22px 0 14px; }
     .search-wrap { position: relative; min-width: 0; }
     .search-wrap span { position: absolute; left: 14px; top: 9px; color: var(--stone); font-size: 19px; }
@@ -225,6 +225,7 @@
       // Read the Stress folder directly from GitHub, so newly added GIFs are included automatically.
       const stressFolderApi = "https://api.github.com/repos/Peeratsss/Review-ledger/contents/Stress";
       let lastStressGif = "";
+      let stressHideTimer = null;
       stressGifEl.addEventListener("error", () => {
         stressGifEl.alt = "Couldn't load this GIF. Click stress gone to try another.";
       });
@@ -249,6 +250,12 @@
           stressGifEl.alt = "Stress relief GIF";
           stressGifEl.src = "./Stress/" + encodeURIComponent(selected) + "?restart=" + Date.now();
           stressStageEl.hidden = false;
+          if (stressHideTimer) clearTimeout(stressHideTimer);
+          stressHideTimer = setTimeout(() => {
+            stressStageEl.hidden = true;
+            stressGifEl.removeAttribute("src");
+            stressHideTimer = null;
+          }, 5000);
         } catch (error) {
           console.error("Stress Gone:", error);
           stressGifEl.alt = "Couldn't load the GIF list. Check your connection and try again.";
