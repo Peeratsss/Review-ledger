@@ -94,7 +94,7 @@
     .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .term-word { border-radius: 3px; }
     .term-word.helper-selected { color: var(--helper-text, #241d18) !important; }
-    .term-word.helper-highlight { background: var(--helper-highlight, #ead8a6) !important; box-shadow: 0 0 0 .14em var(--helper-highlight, #ead8a6); position: relative; z-index: 0; }
+    ::highlight(helper-hover) { background-color: var(--helper-highlight, #ead8a6); color: var(--helper-text, #241d18); }
     .term-word.helper-underline { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .term-word.helper-emphasis { font-weight: 800; }
     .helper-settings-wrap { position: relative; display: flex; justify-content: flex-end; margin: 0 0 8px; }
@@ -289,8 +289,9 @@
       }
       function clearHelperHover() {
         hoveredHelperWord = null;
+        if (window.CSS && CSS.highlights) CSS.highlights.delete("helper-hover");
         document.querySelectorAll(".term-word").forEach(el =>
-          el.classList.remove("helper-selected", "helper-highlight", "helper-underline", "helper-emphasis")
+          el.classList.remove("helper-selected", "helper-underline", "helper-emphasis")
         );
       }
       function applyHelperHover(word) {
@@ -302,14 +303,22 @@
         const left = Number(helperLeftEl.value);
         const right = Number(helperRightEl.value);
         const style = helperStyleEl.value;
-        words.slice(Math.max(0, index - left), Math.min(words.length, index + right + 1)).forEach(el => {
-          el.classList.add("helper-selected");
+        const start = Math.max(0, index - left);
+        const end = Math.min(words.length - 1, index + right);
+        const selectedWords = words.slice(start, end + 1);
+        selectedWords.forEach(el => {
           if (style === "underline") el.classList.add("helper-underline");
           if (style === "emphasis") el.classList.add("helper-emphasis");
-          if (style === "highlight") el.classList.add("helper-highlight");
         });
         document.documentElement.style.setProperty("--helper-highlight", helperHighlightColorEl.value);
         document.documentElement.style.setProperty("--helper-text", helperTextColorEl.value);
+        if (style === "highlight" && window.CSS && CSS.highlights && selectedWords.length) {
+          const range = document.createRange();
+          range.setStart(selectedWords[0].firstChild, 0);
+          const last = selectedWords[selectedWords.length - 1];
+          range.setEnd(last.firstChild, last.firstChild.textContent.length);
+          CSS.highlights.set("helper-hover", new Highlight(range));
+        }
       }
       function makeLookupText(text) {
         const fragment = document.createDocumentFragment();
