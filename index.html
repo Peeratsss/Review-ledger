@@ -239,7 +239,7 @@
       let loading = false;
       let requestTimer;
       let helperEnabled = false;
-      let selectedHelperWord = null;
+      let hoveredHelperWord = null;
       let lookupEnabled = true;
       let lookupSequence = 0;
 
@@ -287,16 +287,22 @@
         categories.forEach(name => categoryEl.add(new Option(name, name)));
         categoryEl.value = categories.includes(current) ? current : "all";
       }
-      function applyHelperSelection(word) {
-        selectedHelperWord = word;
-        document.querySelectorAll(".term-word").forEach(el => el.classList.remove("helper-selected","helper-underline","helper-emphasis"));
+      function clearHelperHover() {
+        hoveredHelperWord = null;
+        document.querySelectorAll(".term-word").forEach(el =>
+          el.classList.remove("helper-selected", "helper-highlight", "helper-underline", "helper-emphasis")
+        );
+      }
+      function applyHelperHover(word) {
         if (!helperEnabled || !word) return;
+        clearHelperHover();
+        hoveredHelperWord = word;
         const words = [...word.parentElement.querySelectorAll(".term-word")];
         const index = words.indexOf(word);
         const left = Number(helperLeftEl.value);
         const right = Number(helperRightEl.value);
         const style = helperStyleEl.value;
-        words.slice(Math.max(0,index-left), Math.min(words.length,index+right+1)).forEach(el => {
+        words.slice(Math.max(0, index - left), Math.min(words.length, index + right + 1)).forEach(el => {
           el.classList.add("helper-selected");
           if (style === "underline") el.classList.add("helper-underline");
           if (style === "emphasis") el.classList.add("helper-emphasis");
@@ -314,8 +320,15 @@
             fragment.append(document.createTextNode(part));
           } else {
             const word = make("span", "term-word", part);
+            word.addEventListener("pointerenter", () => applyHelperHover(word));
+            word.addEventListener("pointerleave", () => {
+              if (hoveredHelperWord === word) clearHelperHover();
+            });
+            word.addEventListener("focus", () => applyHelperHover(word));
+            word.addEventListener("blur", () => {
+              if (hoveredHelperWord === word) clearHelperHover();
+            });
             word.addEventListener("click", () => {
-              if (helperEnabled) applyHelperSelection(word);
               if (lookupEnabled) lookupTerm(part);
             });
             if (lookupEnabled) {
@@ -325,7 +338,6 @@
               word.addEventListener("keydown", event => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  if (helperEnabled) applyHelperSelection(word);
                   if (lookupEnabled) lookupTerm(part);
                 }
               });
@@ -504,8 +516,7 @@
         helperEl.setAttribute("aria-pressed", String(helperEnabled));
         document.body.classList.toggle("helper-on", helperEnabled);
         if (!helperEnabled) {
-          selectedHelperWord = null;
-          document.querySelectorAll(".term-word").forEach(el => el.classList.remove("helper-selected","helper-underline","helper-emphasis"));
+          clearHelperHover();
         }
         render();
       });
@@ -516,7 +527,7 @@
       });
       [helperStyleEl, helperLeftEl, helperRightEl, helperHighlightColorEl, helperTextColorEl].forEach(control => {
         control.addEventListener("change", () => {
-          if (selectedHelperWord && helperEnabled) applyHelperSelection(selectedHelperWord);
+          if (hoveredHelperWord && helperEnabled) applyHelperHover(hoveredHelperWord);
         });
         control.addEventListener("input", () => {
           if (selectedHelperWord && helperEnabled) applyHelperSelection(selectedHelperWord);
