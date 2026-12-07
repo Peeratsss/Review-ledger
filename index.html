@@ -225,6 +225,9 @@
       // Read the Stress folder directly from GitHub, so newly added GIFs are included automatically.
       const stressFolderApi = "https://api.github.com/repos/Peeratsss/Review-ledger/contents/Stress";
       let lastStressGif = "";
+      stressGifEl.addEventListener("error", () => {
+        stressGifEl.alt = "Couldn't load this GIF. Click stress gone to try another.";
+      });
       stressButtonEl.addEventListener("click", async () => {
         stressButtonEl.disabled = true;
         stressButtonEl.textContent = "loading…";
@@ -236,19 +239,20 @@
           if (!response.ok) throw new Error("Could not read the Stress folder.");
           const files = await response.json();
           const stressGifs = files
-            .filter(file => file.type === "file" && /\\.gif$/i.test(file.name))
+            .filter(file => file.type === "file" && /\.gif$/i.test(file.name))
             .map(file => file.name);
           if (!stressGifs.length) throw new Error("No GIF files found in the Stress folder.");
           const choices = stressGifs.filter(name => name !== lastStressGif);
           const pool = choices.length ? choices : stressGifs;
           const selected = pool[Math.floor(Math.random() * pool.length)];
           lastStressGif = selected;
+          stressGifEl.alt = "Stress relief GIF";
           stressGifEl.src = "./Stress/" + encodeURIComponent(selected) + "?restart=" + Date.now();
           stressStageEl.hidden = false;
         } catch (error) {
+          console.error("Stress Gone:", error);
+          stressGifEl.alt = "Couldn't load the GIF list. Check your connection and try again.";
           stressStageEl.hidden = false;
-          stressGifEl.removeAttribute("src");
-          stressStageEl.textContent = "Couldn't load the GIF list. Please try again.";
         } finally {
           stressButtonEl.disabled = false;
           stressButtonEl.textContent = "stress gone";
