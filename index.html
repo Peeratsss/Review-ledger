@@ -25,6 +25,24 @@
       --accent-soft: #eee3dc;
       --shadow: 0 8px 28px rgba(35, 20, 14, .08);
     }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #171513;
+      --stone: #a69a91;
+      --brown: #d5b5a5;
+      --bg: #171513;
+      --surface: #24201d;
+      --ink: #f1eae4;
+      --muted: #b7aaa0;
+      --line: #49403a;
+      --accent: #d5b5a5;
+      --accent-soft: #3a2d27;
+      --shadow: 0 8px 28px rgba(0, 0, 0, .24);
+    }
+    :root[data-theme="dark"] .detail-text { color: #ded4cd; }
+    :root[data-theme="dark"] .track { background: #403832; }
+    :root[data-theme="dark"] .empty,
+    :root[data-theme="dark"] .error { background: rgba(36,32,29,.8); }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .wrap { width: min(1080px, calc(100% - 36px)); margin: 0 auto; }
@@ -123,6 +141,7 @@
           <option value="category">Category</option>
         </select>
         <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms for quick lookup">Reading helper</button>
+        <button id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
         <button id="refresh" type="button">↻ Refresh</button>
       </div>
       <div class="status-row">
@@ -150,6 +169,7 @@
       const categoryEl = document.getElementById("category");
       const sortEl = document.getElementById("sort");
       const helperEl = document.getElementById("helper");
+      const themeToggleEl = document.getElementById("theme-toggle");
       const refreshEl = document.getElementById("refresh");
       const countEl = document.getElementById("count");
       const statusEl = document.getElementById("status");
@@ -160,6 +180,19 @@
       let requestTimer;
       let helperEnabled = false;
       let lookupSequence = 0;
+
+      function applyTheme(theme) {
+        const dark = theme === "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        themeToggleEl.textContent = dark ? "☀ Light mode" : "☾ Dark mode";
+        themeToggleEl.setAttribute("aria-pressed", String(dark));
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#171513" : "#e6ddd6";
+      }
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("review-ledger-theme") || "light";
+      } catch (_) {}
+      applyTheme(savedTheme === "dark" ? "dark" : "light");
 
       function setStatus(message, state) {
         statusEl.textContent = message;
@@ -363,6 +396,11 @@
         helperEl.classList.toggle("active", helperEnabled);
         helperEl.setAttribute("aria-pressed", String(helperEnabled));
         document.body.classList.toggle("helper-on", helperEnabled);
+      });
+      themeToggleEl.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(nextTheme);
+        try { localStorage.setItem("review-ledger-theme", nextTheme); } catch (_) {}
       });
       refreshEl.addEventListener("click", loadLedger);
       document.addEventListener("keydown", event => { if (event.key === "Escape") closeLookup(); });
