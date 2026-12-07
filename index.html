@@ -87,8 +87,9 @@
     summary::after { content: "+"; color: var(--violet); font-size: 17px; font-weight: 400; line-height: 1; }
     details[open] summary::after { content: "−"; }
     .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .helper-on .lookup-word { border-radius: 3px; cursor: pointer; transition: background .12s ease; }
-    .helper-on .lookup-word:hover { background: rgba(163,124,240,.25); box-shadow: 0 1px 0 var(--lilac); }
+    .helper-on .lookup-word { border-radius: 3px; }
+    .lookup-on .lookup-word { cursor: pointer; transition: background .12s ease; }
+    .lookup-on .lookup-word:hover { background: rgba(163,124,240,.25); box-shadow: 0 1px 0 var(--lilac); }
     .lookup-word:focus { outline: 2px solid var(--lilac); outline-offset: 2px; }
     .empty, .error { padding: 32px 22px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); background: rgba(248,244,240,.7); }
     footer { padding: 0 0 30px; color: var(--muted); font-size: 11px; text-align: center; }
@@ -140,7 +141,8 @@
           <option value="za">Alphabetical Z–A</option>
           <option value="category">Category</option>
         </select>
-        <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms for quick lookup">Reading helper</button>
+        <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms">Reading helper</button>
+        <button id="lookup-toggle" type="button" aria-pressed="true" title="Enable or disable dictionary lookup">Lookup: On</button>
         <button id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
         <button id="refresh" type="button">↻ Refresh</button>
       </div>
@@ -162,13 +164,15 @@
         topic: "Topic / Thing Discussed",
         definition: "Complete Definition",
         explanation: "My Explanation & Analogies Used",
-        readiness: "PNLE Readiness (%)"
+        readiness: "PNLE Readiness (%)",
+        missing: "Missing / Needed Information"
       };
       const entriesEl = document.getElementById("entries");
       const searchEl = document.getElementById("search");
       const categoryEl = document.getElementById("category");
       const sortEl = document.getElementById("sort");
       const helperEl = document.getElementById("helper");
+      const lookupToggleEl = document.getElementById("lookup-toggle");
       const themeToggleEl = document.getElementById("theme-toggle");
       const refreshEl = document.getElementById("refresh");
       const countEl = document.getElementById("count");
@@ -179,6 +183,7 @@
       let loading = false;
       let requestTimer;
       let helperEnabled = false;
+      let lookupEnabled = true;
       let lookupSequence = 0;
 
       function applyTheme(theme) {
@@ -226,6 +231,7 @@
         categoryEl.value = categories.includes(current) ? current : "all";
       }
       function makeLookupText(text) {
+        if (!lookupEnabled) return document.createTextNode(String(text || ""));
         const fragment = document.createDocumentFragment();
         // Split only at whitespace, commas, and periods so punctuation inside a term stays attached.
         String(text || "").split(/([ ,\.\n\t]+)/).forEach(part => {
@@ -237,9 +243,9 @@
             word.tabIndex = 0;
             word.setAttribute("role", "button");
             word.setAttribute("aria-label", "Look up " + part);
-            word.addEventListener("click", () => lookupTerm(part));
+            word.addEventListener("click", () => { if (lookupEnabled) lookupTerm(part); });
             word.addEventListener("keydown", event => {
-              if (event.key === "Enter" || event.key === " ") { event.preventDefault(); lookupTerm(part); }
+              if (lookupEnabled && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); lookupTerm(part); }
             });
             fragment.append(word);
           }
@@ -291,11 +297,18 @@
           const expText = make("div", "detail-text");
           expText.append(makeLookupText(row[FIELDS.explanation] || "No personal explanation recorded."));
           explanation.append(expSummary, expText);
-          body.append(definition, explanation);
+          const missing = document.createElement("details");
+          const missingSummary = make("summary", "", "Missing / needed information");
+          const missingText = make("div", "detail-text");
+          const missingValue = row[FIELDS.missing];
+          missingText.append(makeLookupText(missingValue || "No missing or needed information recorded yet."));
+          missing.append(missingSummary, missingText);
+          body.append(definition, explanation, missing);
           article.append(head, body);
           entriesEl.append(article);
         });
         document.body.classList.toggle("helper-on", helperEnabled);
+        document.body.classList.toggle("lookup-on", lookupEnabled);
       }
       function cleanTerm(raw) {
         return String(raw).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
@@ -396,6 +409,15 @@
         helperEl.classList.toggle("active", helperEnabled);
         helperEl.setAttribute("aria-pressed", String(helperEnabled));
         document.body.classList.toggle("helper-on", helperEnabled);
+      });
+      lookupToggleEl.addEventListener("click", () => {
+        lookupEnabled = !lookupEnabled;
+        lookupToggleEl.textContent = "Lookup: " + (lookupEnabled ? "On" : "Off");
+        lookupToggleEl.classList.toggle("active", lookupEnabled);
+        lookupToggleEl.setAttribute("aria-pressed", String(lookupEnabled));
+        document.body.classList.toggle("lookup-on", lookupEnabled);
+        closeLookup();
+        render();
       });
       themeToggleEl.addEventListener("click", () => {
         const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
