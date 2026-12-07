@@ -93,7 +93,8 @@
     details[open] summary::after { content: "−"; }
     .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .term-word { border-radius: 3px; }
-    .term-word.helper-selected { background: var(--helper-highlight, #ead8a6); color: var(--helper-text, #241d18); font-weight: 750; box-shadow: 0 1px 0 currentColor; }
+    .term-word.helper-selected { color: var(--helper-text, #241d18); }
+    .term-word.helper-highlight { background: var(--helper-highlight, #ead8a6); box-shadow: 0 1px 0 currentColor; }
     .term-word.helper-underline { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .term-word.helper-emphasis { font-weight: 800; }
     .helper-settings-wrap { position: relative; display: flex; justify-content: flex-end; margin: 0 0 8px; }
@@ -162,13 +163,15 @@
           <option value="readiness-asc">Grade %: Low to high</option>
           <option value="readiness-desc">Grade %: High to low</option>
         </select>
-        <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms">Reading helper</button>
         <button id="lookup-toggle" type="button" aria-pressed="true" title="Enable or disable dictionary lookup">Lookup: On</button>
         <button id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
         <button id="refresh" type="button">↻ Refresh</button>
       </div>
       <div class="helper-settings-wrap">
+        <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end">
+        <button id="helper" type="button" aria-pressed="false" title="Turn Reading Helper on or off">Helper</button>
         <button id="helper-settings-toggle" type="button" aria-expanded="false">Helper settings ⚙</button>
+        </div>
         <section id="helper-settings" class="helper-settings" aria-label="Reading Helper settings" hidden>
           <h2>Reading Helper</h2>
           <div class="helper-setting-grid">
@@ -297,6 +300,7 @@
           el.classList.add("helper-selected");
           if (style === "underline") el.classList.add("helper-underline");
           if (style === "emphasis") el.classList.add("helper-emphasis");
+          if (style === "highlight") el.classList.add("helper-highlight");
         });
         document.documentElement.style.setProperty("--helper-highlight", helperHighlightColorEl.value);
         document.documentElement.style.setProperty("--helper-text", helperTextColorEl.value);
