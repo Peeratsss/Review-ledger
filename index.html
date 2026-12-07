@@ -52,6 +52,11 @@
     h1 { text-decoration: underline; text-decoration-color: var(--lilac); text-decoration-thickness: 3px; text-underline-offset: 8px; }
     h1 { margin: 8px 0 5px; font: 500 clamp(34px, 6vw, 52px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
     .intro { margin: 0; color: var(--muted); max-width: 650px; }
+
+    .stress-button { margin-top: 15px; min-height: 40px; padding: 0 17px; border-color: var(--lilac); background: var(--accent-soft); color: var(--ink); font-weight: 750; letter-spacing: .02em; }
+    .stress-stage { margin-top: 14px; width: min(100%, 420px); }
+    .stress-stage[hidden] { display: none; }
+    .stress-stage img { display: block; width: 100%; max-height: 360px; object-fit: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
     .toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, 190px) minmax(140px, 170px) auto auto; align-items: center; gap: 9px; margin: 22px 0 14px; }
     .search-wrap { position: relative; min-width: 0; }
     .search-wrap span { position: absolute; left: 14px; top: 9px; color: var(--stone); font-size: 19px; }
@@ -145,6 +150,10 @@
       <div class="eyebrow">Personal study record · PNLE</div>
       <h1>Review Ledger</h1>
       <p class="intro">PirateTsuki’s running record of topics reviewed, definitions, personal explanations, and PNLE readiness.</p>
+      <button id="stress-gone" class="stress-button" type="button">stess gone</button>
+      <div id="stress-stage" class="stress-stage" hidden aria-live="polite">
+        <img id="stress-gif" alt="A random stress-relief GIF">
+      </div>
     </header>
     <section aria-label="Ledger entries">
       <div class="toolbar">
@@ -208,6 +217,21 @@
   <script>
     (() => {
       "use strict";
+
+      const stressButtonEl = document.getElementById("stress-gone");
+      const stressStageEl = document.getElementById("stress-stage");
+      const stressGifEl = document.getElementById("stress-gif");
+      // Add future GIF filenames from the Stress folder to this list.
+      const stressGifs = ["dance.gif"];
+      let lastStressGif = "";
+      stressButtonEl.addEventListener("click", () => {
+        const choices = stressGifs.filter(name => name !== lastStressGif);
+        const pool = choices.length ? choices : stressGifs;
+        const selected = pool[Math.floor(Math.random() * pool.length)];
+        lastStressGif = selected;
+        stressGifEl.src = "./Stress/" + encodeURIComponent(selected) + "?restart=" + Date.now();
+        stressStageEl.hidden = false;
+      });
       const API_URL = "https://script.google.com/macros/s/AKfycbwTuwmYSONpImHWfPryZgm0avBSlXYODI9NZyb4LOIfMs66EagG8Dw1dLLpYj4V-VrC/exec";
       const FIELDS = {
         topic: "Topic / Thing Discussed",
