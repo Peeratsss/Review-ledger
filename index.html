@@ -93,7 +93,20 @@
     details[open] summary::after { content: "−"; }
     .detail-text { padding: 0 20px 18px; color: #49413c; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .term-word { border-radius: 3px; }
-    .helper-on .term-word { background: rgba(185,171,199,.22); box-shadow: 0 1px 0 rgba(185,171,199,.65); }
+    .term-word.helper-selected { background: var(--helper-highlight, #ead8a6); color: var(--helper-text, #241d18); font-weight: 750; box-shadow: 0 1px 0 currentColor; }
+    .term-word.helper-underline { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .term-word.helper-emphasis { font-weight: 800; }
+    .helper-settings-wrap { position: relative; display: flex; justify-content: flex-end; margin: 0 0 8px; }
+    .helper-settings { width: min(560px, 100%); padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+    .helper-settings[hidden] { display: none; }
+    .helper-settings h2 { margin: 0 0 10px; font: 600 15px/1.3 inherit; }
+    .helper-setting-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 14px; }
+    .helper-setting { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .helper-setting select { height: 36px; font-size: 12px; }
+    .helper-colors { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 11px; }
+    .helper-color { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .helper-color input { width: 32px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    @media (max-width: 520px) { .helper-setting-grid { grid-template-columns: 1fr; } }
     .lookup-on .term-word { cursor: pointer; transition: background .12s ease; }
     .lookup-on .term-word:hover { background: rgba(185,171,199,.38); }
     .term-word:focus { outline: 2px solid var(--lilac); outline-offset: 2px; }
@@ -154,6 +167,31 @@
         <button id="theme-toggle" type="button" aria-pressed="false">☾ Dark mode</button>
         <button id="refresh" type="button">↻ Refresh</button>
       </div>
+      <div class="helper-settings-wrap">
+        <button id="helper-settings-toggle" type="button" aria-expanded="false">Helper settings ⚙</button>
+        <section id="helper-settings" class="helper-settings" aria-label="Reading Helper settings" hidden>
+          <h2>Reading Helper</h2>
+          <div class="helper-setting-grid">
+            <label class="helper-setting">Style
+              <select id="helper-style">
+                <option value="emphasis">Emphasis</option>
+                <option value="underline">Underline</option>
+                <option value="highlight" selected>Highlight</option>
+              </select>
+            </label>
+            <label class="helper-setting">Words to include on the left
+              <select id="helper-left"><option value="0">Main only</option><option value="1" selected>1 word</option><option value="2">2 words</option><option value="3">3 words</option></select>
+            </label>
+            <label class="helper-setting">Words to include on the right
+              <select id="helper-right"><option value="0">Main only</option><option value="1" selected>1 word</option><option value="2">2 words</option><option value="3">3 words</option></select>
+            </label>
+          </div>
+          <div class="helper-colors">
+            <label class="helper-color">Highlight color <input id="helper-highlight-color" type="color" value="#ead8a6"></label>
+            <label class="helper-color">Highlighted text color <input id="helper-text-color" type="color" value="#241d18"></label>
+          </div>
+        </section>
+      </div>
       <div class="status-row">
         <span id="count">Loading ledger…</span>
         <span class="status"><i id="dot" class="dot"></i><span id="status">Connecting to Google Sheets</span></span>
@@ -180,6 +218,13 @@
       const categoryEl = document.getElementById("category");
       const sortEl = document.getElementById("sort");
       const helperEl = document.getElementById("helper");
+      const helperSettingsToggleEl = document.getElementById("helper-settings-toggle");
+      const helperSettingsEl = document.getElementById("helper-settings");
+      const helperStyleEl = document.getElementById("helper-style");
+      const helperLeftEl = document.getElementById("helper-left");
+      const helperRightEl = document.getElementById("helper-right");
+      const helperHighlightColorEl = document.getElementById("helper-highlight-color");
+      const helperTextColorEl = document.getElementById("helper-text-color");
       const lookupToggleEl = document.getElementById("lookup-toggle");
       const themeToggleEl = document.getElementById("theme-toggle");
       const refreshEl = document.getElementById("refresh");
@@ -191,6 +236,7 @@
       let loading = false;
       let requestTimer;
       let helperEnabled = false;
+      let selectedHelperWord = null;
       let lookupEnabled = true;
       let lookupSequence = 0;
 
@@ -238,6 +284,23 @@
         categories.forEach(name => categoryEl.add(new Option(name, name)));
         categoryEl.value = categories.includes(current) ? current : "all";
       }
+      function applyHelperSelection(word) {
+        selectedHelperWord = word;
+        document.querySelectorAll(".term-word").forEach(el => el.classList.remove("helper-selected","helper-underline","helper-emphasis"));
+        if (!helperEnabled || !word) return;
+        const words = [...word.parentElement.querySelectorAll(".term-word")];
+        const index = words.indexOf(word);
+        const left = Number(helperLeftEl.value);
+        const right = Number(helperRightEl.value);
+        const style = helperStyleEl.value;
+        words.slice(Math.max(0,index-left), Math.min(words.length,index+right+1)).forEach(el => {
+          el.classList.add("helper-selected");
+          if (style === "underline") el.classList.add("helper-underline");
+          if (style === "emphasis") el.classList.add("helper-emphasis");
+        });
+        document.documentElement.style.setProperty("--helper-highlight", helperHighlightColorEl.value);
+        document.documentElement.style.setProperty("--helper-text", helperTextColorEl.value);
+      }
       function makeLookupText(text) {
         const fragment = document.createDocumentFragment();
         // Keep word highlighting independent from dictionary lookup.
@@ -247,13 +310,20 @@
             fragment.append(document.createTextNode(part));
           } else {
             const word = make("span", "term-word", part);
+            word.addEventListener("click", () => {
+              if (helperEnabled) applyHelperSelection(word);
+              if (lookupEnabled) lookupTerm(part);
+            });
             if (lookupEnabled) {
               word.tabIndex = 0;
               word.setAttribute("role", "button");
               word.setAttribute("aria-label", "Look up " + part);
-              word.addEventListener("click", () => { if (lookupEnabled) lookupTerm(part); });
               word.addEventListener("keydown", event => {
-                if (lookupEnabled && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); lookupTerm(part); }
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  if (helperEnabled) applyHelperSelection(word);
+                  if (lookupEnabled) lookupTerm(part);
+                }
               });
             }
             fragment.append(word);
@@ -429,7 +499,24 @@
         helperEl.classList.toggle("active", helperEnabled);
         helperEl.setAttribute("aria-pressed", String(helperEnabled));
         document.body.classList.toggle("helper-on", helperEnabled);
+        if (!helperEnabled) {
+          selectedHelperWord = null;
+          document.querySelectorAll(".term-word").forEach(el => el.classList.remove("helper-selected","helper-underline","helper-emphasis"));
+        }
         render();
+      });
+      helperSettingsToggleEl.addEventListener("click", () => {
+        const opening = helperSettingsEl.hidden;
+        helperSettingsEl.hidden = !opening;
+        helperSettingsToggleEl.setAttribute("aria-expanded", String(opening));
+      });
+      [helperStyleEl, helperLeftEl, helperRightEl, helperHighlightColorEl, helperTextColorEl].forEach(control => {
+        control.addEventListener("change", () => {
+          if (selectedHelperWord && helperEnabled) applyHelperSelection(selectedHelperWord);
+        });
+        control.addEventListener("input", () => {
+          if (selectedHelperWord && helperEnabled) applyHelperSelection(selectedHelperWord);
+        });
       });
       lookupToggleEl.addEventListener("click", () => {
         lookupEnabled = !lookupEnabled;
