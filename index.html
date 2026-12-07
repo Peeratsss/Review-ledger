@@ -221,16 +221,37 @@
       const stressButtonEl = document.getElementById("stress-gone");
       const stressStageEl = document.getElementById("stress-stage");
       const stressGifEl = document.getElementById("stress-gif");
-      // Add future GIF filenames from the Stress folder to this list.
-      const stressGifs = ["dance.gif"];
+      // Read the Stress folder directly from GitHub, so newly added GIFs are included automatically.
+      const stressFolderApi = "https://api.github.com/repos/Peeratsss/Review-ledger/contents/Stress";
       let lastStressGif = "";
-      stressButtonEl.addEventListener("click", () => {
-        const choices = stressGifs.filter(name => name !== lastStressGif);
-        const pool = choices.length ? choices : stressGifs;
-        const selected = pool[Math.floor(Math.random() * pool.length)];
-        lastStressGif = selected;
-        stressGifEl.src = "./Stress/" + encodeURIComponent(selected) + "?restart=" + Date.now();
-        stressStageEl.hidden = false;
+      stressButtonEl.addEventListener("click", async () => {
+        stressButtonEl.disabled = true;
+        stressButtonEl.textContent = "loading…";
+        try {
+          const response = await fetch(stressFolderApi + "?ref=main&cache=" + Date.now(), {
+            headers: { "Accept": "application/vnd.github+json" },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error("Could not read the Stress folder.");
+          const files = await response.json();
+          const stressGifs = files
+            .filter(file => file.type === "file" && /\\.gif$/i.test(file.name))
+            .map(file => file.name);
+          if (!stressGifs.length) throw new Error("No GIF files found in the Stress folder.");
+          const choices = stressGifs.filter(name => name !== lastStressGif);
+          const pool = choices.length ? choices : stressGifs;
+          const selected = pool[Math.floor(Math.random() * pool.length)];
+          lastStressGif = selected;
+          stressGifEl.src = "./Stress/" + encodeURIComponent(selected) + "?restart=" + Date.now();
+          stressStageEl.hidden = false;
+        } catch (error) {
+          stressStageEl.hidden = false;
+          stressGifEl.removeAttribute("src");
+          stressStageEl.textContent = "Couldn't load the GIF list. Please try again.";
+        } finally {
+          stressButtonEl.disabled = false;
+          stressButtonEl.textContent = "stess gone";
+        }
       });
       const API_URL = "https://script.google.com/macros/s/AKfycbwTuwmYSONpImHWfPryZgm0avBSlXYODI9NZyb4LOIfMs66EagG8Dw1dLLpYj4V-VrC/exec";
       const FIELDS = {
