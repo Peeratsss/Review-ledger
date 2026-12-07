@@ -146,6 +146,8 @@
           <option value="az">Alphabetical A–Z</option>
           <option value="za">Alphabetical Z–A</option>
           <option value="category">Category</option>
+          <option value="readiness-asc">Grade %: Low to high</option>
+          <option value="readiness-desc">Grade %: High to low</option>
         </select>
         <button id="helper" type="button" aria-pressed="false" title="Highlight individual terms">Reading helper</button>
         <button id="lookup-toggle" type="button" aria-pressed="true" title="Enable or disable dictionary lookup">Lookup: On</button>
@@ -270,6 +272,17 @@
         if (sortEl.value === "az") filtered.sort((a,b) => String(a[FIELDS.topic] || "").localeCompare(String(b[FIELDS.topic] || "")));
         if (sortEl.value === "za") filtered.sort((a,b) => String(b[FIELDS.topic] || "").localeCompare(String(a[FIELDS.topic] || "")));
         if (sortEl.value === "category") filtered.sort((a,b) => categoryFor(a).localeCompare(categoryFor(b)) || String(a[FIELDS.topic] || "").localeCompare(String(b[FIELDS.topic] || "")));
+        if (sortEl.value === "readiness-asc" || sortEl.value === "readiness-desc") {
+          const direction = sortEl.value === "readiness-asc" ? 1 : -1;
+          filtered.sort((a,b) => {
+            const aValue = readinessValue(a[FIELDS.readiness]);
+            const bValue = readinessValue(b[FIELDS.readiness]);
+            if (aValue === null && bValue === null) return 0;
+            if (aValue === null) return 1;
+            if (bValue === null) return -1;
+            return (aValue - bValue) * direction;
+          });
+        }
         countEl.textContent = filtered.length + (query || selectedCategory !== "all" ? " of " + records.length : "") + (filtered.length === 1 ? " entry" : " entries");
         entriesEl.replaceChildren();
         if (!filtered.length) {
