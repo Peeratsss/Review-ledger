@@ -530,7 +530,7 @@
           if (hoveredHelperWord && helperEnabled) applyHelperHover(hoveredHelperWord);
         });
         control.addEventListener("input", () => {
-          if (selectedHelperWord && helperEnabled) applyHelperSelection(selectedHelperWord);
+          if (hoveredHelperWord && helperEnabled) applyHelperHover(hoveredHelperWord);
         });
       });
       lookupToggleEl.addEventListener("click", () => {
